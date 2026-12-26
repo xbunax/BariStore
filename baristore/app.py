@@ -17,7 +17,7 @@ from .device.tcp import TcpError
 from .device.xpc import XpcError
 from .install import Installed
 from .log import line as log
-from .pairing import flow, netinfo
+from .pairing import flow, netinfo, vision
 from .sign import bundle, p12
 
 DEVMODE_OFF = "Developer Mode is off. Turn it on in Settings › Privacy & Security, then try again."
@@ -389,7 +389,7 @@ class App:
                         other.append(d)
                         seen.add(bid)
             return {"version": VERSION, "app_name": ashell.app_name(), "languages": ashell.languages(),
-                    "ios": ashell.ios_version(),
+                    "ios": ashell.ios_version(), "vision": ashell.on_vision(),
                     "boot": boot_id(), "modules_rev": self.modules.rev, "setup": {k: v for k, v in i["setup"].items() if k != "udid"},
                     "task": i["task"], "dismissed": i["dismissed"],
                     "question": i["question"], "pairing_code": i["pairing_code"],
@@ -852,8 +852,14 @@ class App:
                 if t and not t["done"]:
                     t["step"], t["progress"] = session_mod.SEARCHING % pct, pct
         where = session_mod.endpoint(searching, wait)
-        return _bounded(lambda: session_mod.Session(record, where), 45, session_mod.NO_ANSWER,
-                        lambda late: late.close())
+        def connect():
+            if ashell.on_vision():
+                return session_mod.Session(record, where, identified=True)
+            return session_mod.Session(record, where)
+        opened = _bounded(connect, 45, session_mod.NO_ANSWER, lambda late: late.close())
+        if opened is None:
+            raise TaskError(session_mod.NO_ANSWER)
+        return opened
 
     def _drop_session(self, wait=True):
         """Closes the tunnel to the device. Not `wait`ing (the store quits or
@@ -877,6 +883,8 @@ class App:
         self.step("Checking Wi-Fi and the loopback VPN")
         self.check_route()
         self.hide_names()
+        if ashell.on_vision():
+            return self._pair_vision()
         record = self.pair_here()
         self._drop_session()
         with self.lock:
@@ -897,6 +905,54 @@ class App:
             for _ in range(wait * 4):
                 self.check_cancel()
                 time.sleep(0.25)
+
+    def _pair_vision(self):
+        """Do not let an old cached session prove a new pairing, or a failed attempt replace a working one."""
+        try:
+            record = vision.pair(self)
+        except flow.Failed as exc:
+            raise TaskError(str(exc)) from exc
+        self.step("Checking the connection")
+        with self.session_lock:
+            candidate = None
+            for delay in (2, 4, None):
+                self.check_cancel()
+                try:
+                    candidate = self._open_session(record)
+                    break
+                except session_mod.NotPaired as exc:
+                    if delay is None:
+                        raise TaskError(vision.NOT_SAVED) from exc
+                    self.cancelled.wait(delay)
+                except Cancelled:
+                    raise
+                except (session_mod.OpenError, TaskError, OSError) as exc:
+                    log(f"pair: verification failed ({type(exc).__name__})")
+                    raise TaskError(vision.NOT_SAVED) from exc
+            if candidate is None:
+                raise TaskError(vision.NOT_SAVED)
+            try:
+                peer = record.peer
+                if not candidate.udid or (peer.udid and peer.udid != candidate.udid):
+                    raise TaskError(vision.NOT_SAVED)
+                peer.udid = candidate.udid
+                peer.name = peer.name or candidate.properties.get("DeviceName") or "Apple Vision Pro"
+                try:
+                    mode = services.developer_mode(candidate)
+                except Exception:
+                    mode = None
+                self.check_cancel()
+                state.write_private(flow.record_path(), record.to_xml())
+            except BaseException:
+                candidate.close()
+                raise
+            old, self.session = self.session, candidate
+            self.facts = {k: candidate.properties.get(k) for k in ("ProductType", "OSVersion")}
+            with self.lock:
+                self.i["setup"].update(paired=True, udid=peer.udid, device_name=peer.name, devmode=mode)
+            if old is not None:
+                old.close()
+        return f"Paired with {peer.name}."
 
     def pair_here(self, keep=None):
         """BariStore shown on the Developer Mode page of a device's Settings (this one's, or another iPhone's or iPad's

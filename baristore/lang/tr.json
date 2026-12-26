@@ -1,4 +1,9 @@
 {
+ "Keep Settings › General › Remote Devices open beside BariStore.": "BariStore’un yanında Ayarlar › Genel › Uzaktaki Aygıtlar’ı açık tutun.",
+ "Enter the code shown in Remote Devices.": "Uzaktaki Aygıtlar’da gösterilen kodu girin.",
+ "No pairing service found on this device.": "Bu cihazda eşleme servisi bulunamadı.",
+ "Could not pair with this device. Reopen Remote Devices and try again.": "Bu cihazla eşlenemedi. Uzaktaki Aygıtlar’ı yeniden açıp tekrar deneyin.",
+ "Could not verify the connection. The pairing was not saved.": "Bağlantı doğrulanamadı. Eşleme kaydedilmedi.",
  "Also on this device": "Bu cihazdaki diğer uygulamalar",
  "Reinstall with the same App ID to register in BariStore.": "BariStore’a kaydetmek için aynı App ID ile tekrar yükleyin.",
  "Sign in again": "Yeniden giriş yap",

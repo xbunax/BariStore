@@ -6,6 +6,7 @@
     baristore openjit lc APP  open an app inside LiveContainer with JIT
     baristore update          update BariStore
     baristore log             print the log
+    baristore vision-check    check local pairing services on Vision Pro
     baristore --version
 
 The store runs in the a-Shell window it was started in and shows its page
@@ -47,6 +48,8 @@ baristore openjit lc APP [script]
                     LiveContainer with JIT
 baristore update    update BariStore
 baristore log       print the log
+baristore vision-check
+                    Vision Pro pairing
 baristore --version"""
 
 BOLD, DIM, GREEN, RED, CYAN = "1", "2", "32", "31", "36"
@@ -264,6 +267,11 @@ def main(argv, restarted=False, kept=None):
         command = "open"
     if command in ("--version", "-V"):
         say("baristore %s" % VERSION)
+        return 0
+    if command == "vision-check":
+        from .pairing import vision
+        for line in vision.diagnostic():
+            say(line)
         return 0
     if command == "log":
         from . import app, doctor

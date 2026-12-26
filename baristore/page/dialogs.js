@@ -149,7 +149,7 @@ setInterval(keepPlaying, 1000);
 /** The kind of Picture in Picture the running task wants (a page opened again knows it from the task's request). */
 function pipKind() {
   const task = S?.task;
-  return task && !task.done ? pipWanted || PIP_ACTIONS[task.action] || "" : "";
+  return task && !task.done ? pipWanted || pipFor(task.action) : "";
 }
 /** After each answer: the Picture in Picture ends a few seconds after its task (once its end was seen). */
 function pipFollow() {
@@ -166,8 +166,14 @@ async function actWithPip(kind, action, extra) {
   if (!r.ok) { stopPip(); toast(r.message, true); }
   return r;
 }
-const PIP_ACTIONS = { pair: "pair", lc_install_local: "lc" };
-function startPairing() { actWithPip("pair", "pair"); }
+function pipFor(action) {
+  if (action === "pair" && !S?.vision) return "pair";
+  return action === "lc_install_local" ? "lc" : "";
+}
+function startPairing() {
+  if (S.vision) actShown("pair");
+  else actWithPip("pair", "pair");
+}
 
 // ---------------------------------------------------------------- what floats over the page
 /** The alert open (`ask`, `inform`), the long-press menu, the screenshots shown full screen, an IPA being added;
@@ -237,6 +243,7 @@ function questionHtml(q) {
   return `<div class="alert wide"><div class="tx"><h3 dir="auto">${esc(tr(q.title))}</h3><p>${esc(tr(q.message))}</p>
     ${q.kind === "choice" || ways ? "" : code ? otpHtml(q) : q.kind === "password"
       ? `<input class="field" id="answer" type="password" autocomplete="current-password" maxlength="200" aria-label="${t("Password")}">`
+      : q.kind === "pin" ? `<input class="field" id="answer" inputmode="numeric" autocomplete="one-time-code" dir="ltr" aria-label="${esc(tr(q.title))}">`
       : `<input class="field" id="answer" maxlength="200">`}
 </div>
     <div class="acts col">${buttons}</div></div>`;
@@ -372,7 +379,7 @@ function closeViewer() {
 function overlayParts() {
   const q = S?.question, task = S?.task;
   if (q) return { key: "q" + q.id, cls: "ov", html: questionHtml(q) };
-  if (task && !task.done && (task.action === "pair" || S.pairing_waiting)) return { key: "pair", cls: "ov", html: pairingHtml(task) };
+  if (task && !task.done && ((task.action === "pair" && !S.vision) || S.pairing_waiting)) return { key: "pair", cls: "ov", html: pairingHtml(task) };
   if (task) return { key: "t" + (task.done ? "done" : ""), cls: "ov", html: hudHtml(task) };
   if (adding) return { key: "add:" + adding.kind, cls: "ov", html: addingHtml(adding) };
   if (alertBox) return { key: "a:" + alertBox.title, cls: "ov", html: alertHtml(alertBox) };
@@ -451,7 +458,7 @@ function retry() {
     const remaining = new Set((S.updates || []).map((u) => u.bundle_id));
     r.offers = Object.fromEntries(Object.entries(r.offers).filter(([id]) => remaining.has(id)));
   }
-  const kind = PIP_ACTIONS[r.action];
+  const kind = pipFor(r.action);
   if (kind) startPip(kind);         // still inside the tap
   act("dismiss").then(() => actShown(r.action, r)).then((j) => { if (kind && !j.ok) stopPip(); });
 }

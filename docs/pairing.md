@@ -17,6 +17,25 @@ up to commit `4e12d4e`.
 curl -fsSL https://barismd.github.io/BariStore/install.sh | sh
 ```
 
+## Vision Pro (experimental, untested on device)
+
+The iPhone and iPad instructions below do **not** describe visionOS. On Vision Pro the system is expected to
+advertise `_remotepairing-manual-pairing._tcp` and show the PIN. BariStore acts as the client. Keep any existing
+Mac pairing. Use Wi-Fi and the loopback VPN, and allow Local Network access for a-Shell.
+
+1. With Remote Devices closed, run `baristore vision-check` in a-Shell.
+2. Open Settings › General › Remote Devices beside a-Shell and repeat the command. Compare the manual service
+   lines (`1` = seen, `0` = not seen). The ordinary `_remotepairing._tcp` service alone is not enough. The
+   command checks only the local Wi-Fi addresses, not other devices. A missing answer does not prove that the
+   service is absent. The diagnostic does not initiate pairing or print names, addresses or credentials.
+3. Run `baristore`, tap **Start pairing** (or Options › Pairing › Pair again), and leave Remote Devices open
+   beside BariStore. Discovery waits up to 90 seconds. Enter the PIN **in BariStore**, not in Settings. If
+   BariStore shows the iPhone instructions instead, stop and check that `visionOS: 1` appeared above.
+4. The new record replaces the prior local record only after a fresh authenticated tunnel to the device works.
+   Close and reopen BariStore to check that the record can be reused. Never share the PIN or the plist.
+
+This tests pairing, not installation or signing of native visionOS apps.
+
 ## 1. What happens
 
 The device (Settings › Privacy & Security › Developer Mode) looks for

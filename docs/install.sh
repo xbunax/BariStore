@@ -28,7 +28,7 @@ if [ "$TERM_PROGRAM" != "a-Shell" ]; then
 fi
 
 DOCS="$HOME/Documents"
-TARBALL="${BARISTORE_TARBALL:-https://codeload.github.com/barismd/BariStore/tar.gz/refs/heads/main}"
+TARBALL="${BARISTORE_TARBALL:-https://codeload.github.com/xbunax/BariStore/tar.gz/refs/heads/feature/visionos}"
 APP="$DOCS/.baristore/app"
 WORK="$DOCS/.baristore/install"
 
