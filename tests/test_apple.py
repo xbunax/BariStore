@@ -78,8 +78,11 @@ class Apple:
     def base_headers(self, as_json):
         return {}
 
-    def plist_post(self, url, body):
+    def plist_post(self, url, body, extra=None):
         r = body["Request"]
+        if not extra or extra.get("X-Apple-Client-App-Name") != "BariStore" or \
+                extra.get("X-Apple-I-Client-Bundle-Id") != "io.github.barismd.baristore" or r["u"] == "nobody@example.com":
+            return {"Status": {"ec": -20970, "em": "Your account information was entered incorrectly."}}
         if r["o"] == "init":
             self.email = r["u"]
             self.salt, iterations = os.urandom(16), 1000
@@ -149,6 +152,27 @@ class SignIn(unittest.TestCase):
     def test_wrong_password(self):
         with self.assertRaises(gsa.WrongPassword):
             self.login(Apple("right"), "wrong")
+
+    def test_an_unknown_address_is_not_called_a_wrong_password(self):
+        with self.assertRaises(gsa.UnknownAccount) as error:
+            gsa.srp_login(Apple("right"), "nobody@example.com", "right")
+        self.assertIn("Check the email address", str(error.exception))
+        self.assertIn("-20970", str(error.exception))
+
+    def test_resync_keeps_the_app_headers(self):
+        class Resync(Apple):
+            def plist_post(self, url, body, extra=None):
+                self.calls.append(body["Request"]["o"])
+                if len(self.calls) == 1:
+                    return {"Status": {"hsc": 434, "X-Apple-I-MD-DATA": "resync"}}
+                return super().plist_post(url, body, extra)
+
+            def resync(self, sim):
+                return self.headers()
+
+        apple = Resync("right")
+        self.assertEqual(self.login(apple)[0], "logged_in")
+        self.assertEqual(apple.calls, ["init", "init", "complete"])
 
     def test_what_comes_next(self):
         self.assertEqual(self.login(Apple("right", {"au": "trustedDeviceSecondaryAuth"}))[::2],

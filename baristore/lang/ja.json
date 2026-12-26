@@ -1,4 +1,5 @@
 {
+ "Apple does not know this Apple ID ({0}). Check the email address.": "Apple はこの Apple ID を認識していません（{0}）。メールアドレスを確認してください。",
  "Keep Settings › General › Remote Devices open beside BariStore.": "BariStore の横で「設定」›「一般」›「リモートデバイス」を開いたままにしてください。",
  "Enter the code shown in Remote Devices.": "「リモートデバイス」に表示されたコードを入力してください。",
  "No pairing service found on this device.": "このデバイスでペアリングサービスが見つかりません。",

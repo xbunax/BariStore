@@ -1,4 +1,5 @@
 {
+ "Apple does not know this Apple ID ({0}). Check the email address.": "Apple 无法识别此 Apple ID（{0}）。请检查电子邮件地址。",
  "Keep Settings › General › Remote Devices open beside BariStore.": "在 BariStore 旁打开“设置”›“通用”›“远程设备”，并保持该页面打开。",
  "Enter the code shown in Remote Devices.": "请输入“远程设备”中显示的配对码。",
  "No pairing service found on this device.": "未发现本机配对服务。",

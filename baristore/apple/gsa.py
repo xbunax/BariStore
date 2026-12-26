@@ -32,13 +32,24 @@ class LoginError(Exception):
 
 
 class WrongPassword(LoginError):
-    """-20101 / -20970 / -22406, with Apple's own words. -22406 can also mean
+    """-20101 / -22406, with Apple's own words. -22406 can also mean
     Apple is throttling, or did not believe the anisette identity."""
 
     def __str__(self):
         return ("Apple rejected the email or password (%s). If they are right, Apple may be limiting sign-ins: "
                 "wait a while" % self.args[0])
 
+
+class UnknownAccount(WrongPassword):
+    """An unrecognized Apple ID (-20970). Like a wrong password, this must not trigger retries."""
+
+    def __str__(self):
+        return "Apple does not know this Apple ID (%s). Check the email address." % self.args[0]
+
+
+# Apple also returns -20970 when the password exchange does not name the app (upstream #118, #121).
+# These headers belong to that exchange only, not token renewal or Anisette requests.
+APP = {"X-Apple-I-Client-Bundle-Id": "io.github.barismd.baristore", "X-Apple-Client-App-Name": "BariStore"}
 
 # "Possible environment mismatch": since 2026-12-22 Apple refuses about half of all new identities so, for good and
 # before it looks at the password; another one has a new chance (Sidelight's docs/apple-changes.md; iloader 1591, 1600).
@@ -117,7 +128,9 @@ def check(response):
         return
     what = "%d %s" % (code, status.get("em") or "")
     log("gsa: Apple answered %s" % what)
-    if code in (-20101, -20970, -22406):
+    if code == -20970:
+        raise UnknownAccount(what)
+    if code in (-20101, -22406):
         raise WrongPassword(what)
     # -22410: an identity provisioned under another client info; MISMATCH: about half of all new ones.
     if code in (-80045, -80046, -23782, -22410, MISMATCH):
@@ -338,9 +351,9 @@ def _resync_sim(response):
     return None
 
 
-def _post(gs, url, body):
+def _post(gs, url, body, extra=None):
     try:
-        return gs.plist_post(url, body)
+        return gs.plist_post(url, body, extra)
     except RuntimeError as e:
         raise _gsa_failure(e) from e
 
@@ -368,14 +381,14 @@ def srp_login(gs, email, password):
         return request_body({"A2k": client.public(), "cpd": h.cpd(), "o": "init", "ps": ["s2k", "s2k_fo"],
                              "u": email})
 
-    r1 = _post(gs, url, init(headers))
+    r1 = _post(gs, url, init(headers), APP)
     # Windows-library servers get hsc 434 (-22421) on a machine's first
     # sign-in, with resync data for ADI; once applied, the same request works.
     sim = _resync_sim(r1)
     if sim is not None:
         log("gsa: Apple asked for an anisette resync (hsc 434)")
         headers = _other(gs.resync, sim)
-        r1 = _post(gs, url, init(headers))
+        r1 = _post(gs, url, init(headers), APP)
     check(r1)
 
     def data(d, k):
@@ -400,7 +413,7 @@ def srp_login(gs, email, password):
     session = _other(client.process, email.encode(), salt, b_pub, x)
 
     r2 = _post(gs, url, request_body({"M1": session.client_proof, "c": c, "cpd": headers.cpd(), "o": "complete",
-                                      "u": email}))
+                                      "u": email}), APP)
     check(r2)
     if not srp.same(data(r2, "M2"), session.server_proof):
         raise Other("Apple's server proof did not verify")
