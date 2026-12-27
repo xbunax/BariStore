@@ -1,4 +1,9 @@
 {
+ "Keep Settings › General › Remote Devices open beside BariStore.": "Laissez Réglages › Général › Appareils distants ouvert à côté de BariStore.",
+ "Enter the code shown in Remote Devices.": "Saisissez le code affiché dans Appareils distants.",
+ "No pairing service found on this device.": "Aucun service de jumelage trouvé sur cet appareil.",
+ "Could not pair with this device. Reopen Remote Devices and try again.": "Jumelage impossible. Rouvrez Appareils distants et réessayez.",
+ "Could not verify the connection. The pairing was not saved.": "Impossible de vérifier la connexion. Le jumelage n’a pas été enregistré.",
  "Also on this device": "Également sur cet appareil",
  "Reinstall with the same App ID to register in BariStore.": "Réinstallez l’app avec le même App ID pour l’enregistrer dans BariStore.",
  "Sign in again": "Se reconnecter",

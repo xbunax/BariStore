@@ -17,7 +17,7 @@ from .device.tcp import TcpError
 from .device.xpc import XpcError
 from .install import Installed
 from .log import line as log
-from .pairing import flow, netinfo
+from .pairing import flow, netinfo, vision
 from .pairing.identity import Peer
 from .sign import bundle, p12
 
@@ -434,7 +434,7 @@ class App:
                         other.append(d)
                         seen.add(bid)
             return {"version": VERSION, "app_name": ashell.app_name(), "languages": ashell.languages(),
-                    "ios": ashell.ios_version(),
+                    "ios": ashell.ios_version(), "vision": ashell.on_vision(),
                     "boot": boot_id(), "modules_rev": self.modules.rev, "setup": {k: v for k, v in i["setup"].items() if k != "udid"},
                     "task": i["task"], "dismissed": i["dismissed"],
                     "question": i["question"], "pairing_code": i["pairing_code"],
@@ -904,8 +904,12 @@ class App:
                 if t and not t["done"]:
                     t["step"], t["progress"] = session_mod.SEARCHING % pct, pct
         where = session_mod.endpoint(searching, wait)
-        return _bounded(lambda: session_mod.Session(record, where), 45, session_mod.NO_ANSWER,
-                        lambda late: late.close())
+        identified = ashell.on_vision() and bool(record.peer.public_key)
+        opened = _bounded(lambda: session_mod.Session(record, where, identified=identified), 45,
+                          session_mod.NO_ANSWER, lambda late: late.close())
+        if opened is None:
+            raise TaskError(session_mod.NO_ANSWER)
+        return opened
 
     def _drop_session(self, wait=True):
         """Closes the tunnel to the device. Not `wait`ing (the store quits or
@@ -931,6 +935,8 @@ class App:
         self.step("Checking Wi-Fi and the loopback VPN")
         self.check_route()
         self.hide_names()
+        if ashell.on_vision():
+            return self._pair_vision()
         record = self.pair_here()
         self._drop_session()
         with self.lock:
@@ -951,6 +957,53 @@ class App:
             for _ in range(wait * 4):
                 self.check_cancel()
                 time.sleep(0.25)
+
+    def _pair_vision(self):
+        """Prove the new pairing through the loopback, never through a cached session. Keep the old one on failure."""
+        try:
+            record = vision.pair(self)
+        except flow.Failed as e:
+            raise TaskError(str(e)) from e
+        self.step("Checking the connection")
+        peer = record.peer
+        if not peer.public_key:
+            raise TaskError(vision.NOT_SAVED)
+        with self.session_lock:
+            s = None
+            for delay in (2, 4, None):
+                self.check_cancel()
+                try:
+                    s = self._open_session(record)
+                    break
+                except Cancelled:
+                    raise
+                except (session_mod.OpenError, TaskError, OSError) as e:
+                    if delay is None or not isinstance(e, session_mod.NotPaired):
+                        raise TaskError(vision.NOT_SAVED) from e
+                    self.cancelled.wait(delay)
+            if s is None:
+                raise TaskError(vision.NOT_SAVED)
+            try:
+                if not s.udid or (peer.udid and peer.udid != s.udid):
+                    raise TaskError(vision.NOT_SAVED)
+                peer.udid = s.udid
+                peer.name = peer.name or s.properties.get("DeviceName") or "Apple Vision Pro"
+                try:
+                    mode = services.developer_mode(s)
+                except Exception:
+                    mode = None
+                self.check_cancel()
+                state.write_private(flow.record_path(), record.to_xml())
+            except BaseException:
+                s.close()
+                raise
+            old, self.session = self.session, s
+            self.facts = {k: s.properties.get(k) for k in ("ProductType", "OSVersion")}
+            with self.lock:
+                self.i["setup"].update(paired=True, udid=peer.udid, device_name=peer.name, devmode=mode)
+            if old is not None:
+                old.close()
+        return f"Paired with {peer.name}."
 
     def import_pairing(self, data):
         """Pairs with a file made on a computer (or by another app): the only way below iOS 27. It is kept only once

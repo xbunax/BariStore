@@ -1,4 +1,9 @@
 {
+ "Keep Settings › General › Remote Devices open beside BariStore.": "Оставьте раздел «Настройки» › «Основные» › «Удалённые устройства» открытым рядом с BariStore.",
+ "Enter the code shown in Remote Devices.": "Введите код из раздела «Удалённые устройства».",
+ "No pairing service found on this device.": "Служба создания пары на этом устройстве не найдена.",
+ "Could not pair with this device. Reopen Remote Devices and try again.": "Не удалось создать пару. Снова откройте «Удалённые устройства» и повторите попытку.",
+ "Could not verify the connection. The pairing was not saved.": "Не удалось проверить подключение. Пара не сохранена.",
  "Also on this device": "Другие приложения на устройстве",
  "Reinstall with the same App ID to register in BariStore.": "Для регистрации в BariStore переустановите приложение с тем же App ID.",
  "Sign in again": "Войти снова",

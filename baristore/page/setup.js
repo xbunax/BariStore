@@ -116,11 +116,13 @@ VIEWS.setup = () => {
       <div class="end"><button class="btn" onclick="choosePairingFile()">${ic("link")}${t("Choose the pairing file")}</button>
         <button class="textbtn" onclick="fromSideStore('pairing')">${t("Import from SideStore")}</button>${again}</div>`;
   } else if (step === 2) {
-    body = `<h1>${t("Pair this device")}</h1>
+    const guide = S.vision ? `<p class="lead">${t("Keep Settings › General › Remote Devices open beside BariStore.")}</p>
+      <p>${t("Enter the code shown in Remote Devices.")}</p>` : `
       <p class="lead">${t("Enable Developer Mode in {0}. After a restart, run <b>baristore</b> in {1} and pair again.", t("Settings › Privacy & Security › Developer Mode"), APP)}</p>
       <details><summary>${t("Developer Mode missing?")}</summary>
         <p>${t("Start pairing to reveal it. The floating window shows the code.")} ${t("If the floating window pauses, tap its play button.")}</p></details>
-      ${settingsDrawing()}
+      ${settingsDrawing()}`;
+    body = `<h1>${t("Pair this device")}</h1>${guide}
       <div class="end"><button class="btn" onclick="startPairing()">${ic("link")}${t("Start pairing")}</button>
         <button class="textbtn" onclick="readyPairing()">${t("Continue with an existing pairing file")}</button>${again}</div>`;
   } else if (step === 3) {
