@@ -1,4 +1,18 @@
 {
+ "1.7.4": {
+  "en": ["On Apple Vision Pro with visionOS 27, pair by entering the code shown in Settings › General › Remote Devices."],
+  "es": ["En Apple Vision Pro con visionOS 27, introduce el código de Ajustes › General › Dispositivos remotos para enlazar el dispositivo."],
+  "pt": ["No Apple Vision Pro com visionOS 27, digite o código de Ajustes › Geral › Dispositivos Remotos para emparelhar."],
+  "fr": ["Sur Apple Vision Pro sous visionOS 27, saisissez le code affiché dans Réglages › Général › Appareils distants pour effectuer le jumelage."],
+  "it": ["Su Apple Vision Pro con visionOS 27, inserisci il codice mostrato in Impostazioni › Generali › Dispositivi remoti per completare l’abbinamento."],
+  "nl": ["Voer op Apple Vision Pro met visionOS 27 de code uit Instellingen › Algemeen › Externe apparaten in om te koppelen."],
+  "tr": ["visionOS 27 yüklü Apple Vision Pro’yu eşlemek için Ayarlar › Genel › Uzaktaki Aygıtlar’da gösterilen kodu girin."],
+  "ru": ["Для создания пары на Apple Vision Pro с visionOS 27 введите код из раздела «Настройки» › «Основные» › «Удалённые устройства»."],
+  "ar": ["لإقران Apple Vision Pro بنظام visionOS 27، أدخل الرمز الظاهر في الإعدادات › عام › الأجهزة البعيدة."],
+  "zh": ["在搭载 visionOS 27 的 Apple Vision Pro 上，输入“设置”›“通用”›“远程设备”中显示的代码即可配对。"],
+  "zh-Hant": ["在搭載 visionOS 27 的 Apple Vision Pro 上，輸入「設定」›「一般」›「遠端裝置」中顯示的代碼即可配對。"],
+  "ja": ["visionOS 27を搭載したApple Vision Proでは、「設定」›「一般」›「リモートデバイス」に表示されるコードを入力してペアリングできます。"]
+ },
  "1.7.3": {
   "en": [
    "Advanced › Add .dylib adds libraries to an app before it is signed, with an Apple ID or a certificate.",

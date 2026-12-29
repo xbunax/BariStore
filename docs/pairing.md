@@ -17,6 +17,11 @@ up to commit `4e12d4e`.
 curl -fsSL https://barismd.github.io/BariStore/install.sh | sh
 ```
 
+**Apple Vision Pro (visionOS 27):** The direction is reversed. Keep Settings › General › Remote Devices open
+beside BariStore, tap **Start pairing**, and enter the code shown by Settings in BariStore. BariStore asks only
+its own Wi-Fi address for `_remotepairing-manual-pairing._tcp` and verifies the new pairing through the loopback
+VPN before replacing a saved record. The announcement and Picture in Picture below are for iPhone and iPad.
+
 ## 1. What happens
 
 The device (Settings › Privacy & Security › Developer Mode) looks for
