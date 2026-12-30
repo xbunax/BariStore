@@ -73,6 +73,28 @@ def languages():
     return out
 
 
+def _vision_compatibility(rt):
+    info = rt.send(rt.cls("NSProcessInfo"), "processInfo")
+    if rt.responds(info, "isiOSAppOnVision"):
+        return bool(rt.send(info, "isiOSAppOnVision", restype=ctypes.c_bool))
+    return None
+
+
+@functools.lru_cache(maxsize=1)
+def on_vision():
+    """a-Shell is an iPad app on Vision Pro. Its interface idiom alone cannot tell the two apart."""
+    if not is_ashell():
+        return False
+    from . import bridge
+    try:
+        vision = _vision_compatibility(bridge.Runtime())
+        if vision is not None:
+            return vision
+    except (bridge.Missing, OSError, AttributeError):
+        pass
+    return os.uname().machine.startswith("RealityDevice")
+
+
 @functools.lru_cache(maxsize=1)
 def ios_version():
     """The device's iOS or iPadOS version ("27.2.1"), read before anything
@@ -83,7 +105,7 @@ def ios_version():
     try:
         with open("/System/Library/CoreServices/SystemVersion.plist", "rb") as f:
             d = plistlib.load(f)
-        if d.get("ProductName") in ("iPhone OS", "iOS", "iPadOS") and isinstance(d.get("ProductVersion"), str):
+        if d.get("ProductName") in ("iPhone OS", "iOS", "iPadOS", "visionOS", "xrOS") and isinstance(d.get("ProductVersion"), str):
             return d["ProductVersion"]
         return None
     except (OSError, ValueError, plistlib.InvalidFileException):

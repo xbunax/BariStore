@@ -1,4 +1,9 @@
 {
+ "Keep Settings › General › Remote Devices open beside BariStore.": "Laat Instellingen › Algemeen › Externe apparaten naast BariStore openstaan.",
+ "Enter the code shown in Remote Devices.": "Voer de code in die je in Externe apparaten ziet.",
+ "No pairing service found on this device.": "Geen koppelingsservice gevonden op dit apparaat.",
+ "Could not pair with this device. Reopen Remote Devices and try again.": "Koppelen met dit apparaat is mislukt. Open Externe apparaten opnieuw en probeer het nog eens.",
+ "Could not verify the connection. The pairing was not saved.": "De verbinding kon niet worden geverifieerd. De koppeling is niet opgeslagen.",
  "Also on this device": "Ook op dit apparaat",
  "Reinstall with the same App ID to register in BariStore.": "Installeer opnieuw met dezelfde App ID om te registreren in BariStore.",
  "Sign in again": "Opnieuw inloggen",

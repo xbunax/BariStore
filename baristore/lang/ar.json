@@ -1,4 +1,9 @@
 {
+ "Keep Settings › General › Remote Devices open beside BariStore.": "أبقِ الإعدادات › عام › الأجهزة البعيدة مفتوحة بجانب BariStore.",
+ "Enter the code shown in Remote Devices.": "أدخل الرمز الظاهر في «الأجهزة البعيدة».",
+ "No pairing service found on this device.": "لم يتم العثور على خدمة الاقتران على هذا الجهاز.",
+ "Could not pair with this device. Reopen Remote Devices and try again.": "تعذّر الاقتران بهذا الجهاز. أعد فتح «الأجهزة البعيدة» وحاول مجددًا.",
+ "Could not verify the connection. The pairing was not saved.": "تعذّر التحقق من الاتصال. لم يُحفظ الاقتران.",
  "Also on this device": "تطبيقات أخرى على هذا الجهاز",
  "Reinstall with the same App ID to register in BariStore.": "أعد التثبيت باستخدام معرّف التطبيق نفسه للتسجيل في BariStore.",
  "Sign in again": "تسجيل الدخول مجددًا",

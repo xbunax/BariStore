@@ -1,4 +1,9 @@
 {
+ "Keep Settings › General › Remote Devices open beside BariStore.": "在 BariStore 旁開啟「設定」›「一般」›「遠端裝置」，並保持此頁面開啟。",
+ "Enter the code shown in Remote Devices.": "請輸入「遠端裝置」中顯示的配對碼。",
+ "No pairing service found on this device.": "找不到此裝置的配對服務。",
+ "Could not pair with this device. Reopen Remote Devices and try again.": "無法與此裝置配對。請重新開啟「遠端裝置」後再試一次。",
+ "Could not verify the connection. The pairing was not saved.": "無法驗證連線，未儲存此次配對。",
  "Also on this device": "此裝置上的其他 App",
  "Reinstall with the same App ID to register in BariStore.": "請使用相同的 App ID 重新安裝，以便在 BariStore 中登記。",
  "Sign in again": "重新登入",

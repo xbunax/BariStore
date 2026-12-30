@@ -15,7 +15,7 @@ lang/pt.json lang/ru.json lang/tr.json lang/vi.json lang/zh-Hant.json lang/zh.js
 logo.png main.py page/base.css page/boot.js page/core.js page/dialogs.js page/index.html page/links.js
 page/mine.js page/nav.js page/options.js page/screens.css page/setup.js page/sources.js page/store.js
 pairing/__init__.py pairing/announcer.py pairing/flow.py pairing/host.py pairing/identity.py pairing/mdns.py
-pairing/netinfo.py pairing/opack.py pairing/siphash.py pairing/tlv8.py pairing/ways.py png.py sign/__init__.py
+pairing/netinfo.py pairing/opack.py pairing/siphash.py pairing/tlv8.py pairing/vision.py pairing/ways.py png.py sign/__init__.py
 sign/bundle.py sign/codesign.py sign/p12.py sign/zipwriter.py srp.py state.py store.py texts.py
 devices.py modules.py package.py programs.py page/modules.js update.py web.py validate.py
 """.split()

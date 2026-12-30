@@ -1,4 +1,9 @@
 {
+ "Keep Settings › General › Remote Devices open beside BariStore.": "Hãy mở Cài đặt › Cài đặt chung › Thiết bị từ xa và giữ cửa sổ này bên cạnh BariStore.",
+ "Enter the code shown in Remote Devices.": "Nhập mã hiển thị trong mục Thiết bị từ xa.",
+ "No pairing service found on this device.": "Không tìm thấy dịch vụ ghép đôi trên thiết bị này.",
+ "Could not pair with this device. Reopen Remote Devices and try again.": "Không thể ghép đôi với thiết bị này. Hãy mở lại mục Thiết bị từ xa và thử lại.",
+ "Could not verify the connection. The pairing was not saved.": "Không thể xác minh kết nối. Thông tin ghép đôi chưa được lưu.",
  "Also on this device": "Cũng có trên thiết bị này",
  "Reinstall with the same App ID to register in BariStore.": "Cài đặt lại với cùng App ID để đăng ký trong BariStore.",
  "Sign in again": "Đăng nhập lại",

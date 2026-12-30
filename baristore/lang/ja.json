@@ -1,4 +1,9 @@
 {
+ "Keep Settings › General › Remote Devices open beside BariStore.": "BariStore の横で「設定」›「一般」›「リモートデバイス」を開いたままにしてください。",
+ "Enter the code shown in Remote Devices.": "「リモートデバイス」に表示されたコードを入力してください。",
+ "No pairing service found on this device.": "このデバイスでペアリングサービスが見つかりません。",
+ "Could not pair with this device. Reopen Remote Devices and try again.": "このデバイスとペアリングできません。「リモートデバイス」を開き直して再試行してください。",
+ "Could not verify the connection. The pairing was not saved.": "接続を確認できなかったため、ペアリングは保存されませんでした。",
  "Also on this device": "このデバイス上のほかのアプリ",
  "Reinstall with the same App ID to register in BariStore.": "BariStore に登録するには、同じ App ID で再インストールしてください。",
  "Sign in again": "再度サインイン",
